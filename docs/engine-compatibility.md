@@ -1,5 +1,46 @@
 # Defold engine compatibility
 
+## Defold 1.14.2 stable — 2026-12-10
+
+공식 엔진은 `1.14.2`, SHA는 `91910c486f53ff3d7bf87d3877c3f4946a5ec894`이다.
+Bob release asset의 SHA-256은
+`3537ed2c2516d2bee7e2f4287a0163775bb85f600aca0418e069dbf36cdc9b53`이다.
+공용 Lua API 및 `defold_helper` 코드는 변경하지 않았다. 호환 tag는 `defold-1.14.2`이다.
+
+공식 근거:
+
+- [Stable release와 engine SHA](https://github.com/defold/defold/releases/tag/1.14.2) (metadata만 있음)
+- [1.14.2 변경 이력](https://forum.defold.com/t/defold-1-14-2-has-been-released/83657)
+- [1.14.1...1.14.2 commit 비교](https://github.com/defold/defold/compare/1.14.1...1.14.2)
+- [공식 문서 인덱스](https://defold.com/llms.txt)
+
+영향 판단: 변경은 Box2D v3 3.2.0·physics 이벤트, Lua JSON 구현 교체, GUI text blend mode 수정,
+`window.get_display_density`, render target 보존, 벡터 폰트 path minification·교체 crash 수정,
+그래픽 어댑터(DX12/Vulkan/WebGPU) 변경이 중심이다. helper는 json·physics·window·render target을
+사용하지 않고 `localized_text.lua`의 `font.prewarm_text`/`gui.get_font_resource` 경로만 폰트와 닿는다.
+공개 API 변경이 없어 helper 수정은 불필요하다.
+
+검증 결과:
+
+- `lua tests/run_lua_tests.lua`: `OK`
+- `python3 -m unittest discover -s tests -p 'test_*.py'`: 15개 테스트 통과 (`OK`)
+- `python3 scripts/test_engine_compatibility.py --bob .local/engine/1.14.2/bob.jar --engine-version 1.14.2 --engine-sha 91910c486f53ff3d7bf87d3877c3f4946a5ec894`: macOS headless 엔진 smoke 통과 (`DEFOLD_HELPER_ENGINE_SMOKE_OK 1.14.2 91910c486f53ff3d7bf87d3877c3f4946a5ec894`)
+
+미검증 범위: 공식 글 대신 forum 변경 이력과 commit 목록으로 판단했다. headless 통과는 소비 게임의
+플레이·광고·화면·실기기 검증이 아니며, mock·정적 폰트 검사와 실제 동적 벡터 폰트 렌더링도 구분한다.
+Box2D v3 변경은 helper와 무관하나 물리를 쓰는 소비 게임의 동작은 확인하지 않았다.
+
+2026-12-11에 소비 프로젝트의 `game.project`와 `scripts/ensure_defold.sh`를 다시 읽었다.
+엔진 값은 빌드 스크립트 기본값이며, 각 게임의 이번 빌드·실행 결과가 아니다. 소비 게임은 수정하지 않았다.
+
+| 소비 프로젝트 | 엔진 기본값 | 현재 helper dependency commit |
+| --- | --- | --- |
+| Blocktris | `1.14.0` | `e484c693c00890bf8eb0497b0845e15a28e573e1` |
+| FirstDonut | `1.14.0` | `1c4e96da9aa941d6d88a494178ab5b300d4750e2` |
+| Mini Survivor | `1.14.0` | `203e7de408151487e294aeb4aac660416f0ac11d` |
+| Daily Arcade Rotation | `1.14.0` | `1c4e96da9aa941d6d88a494178ab5b300d4750e2` |
+| Stack Rush (`daily-arcade-rotation/apps/stack-rush`) | `1.14.0` | `1c4e96da9aa941d6d88a494178ab5b300d4750e2` |
+
 ## Defold 1.14.1 stable — 2026-11-13
 
 공식 엔진은 `1.14.1`, SHA는 `ee283d4dad9fa451dd6399d83602e1dc25133681`이다.
